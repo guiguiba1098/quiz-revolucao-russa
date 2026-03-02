@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Quiz - Revolução Russa</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    background: #1c1c1c;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+button {
+    display: block;
+    margin: 10px auto;
+    padding: 10px;
+    width: 80%;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #333;
+    color: white;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #555;
+}
+
+.correct {
+    background: green !important;
+}
+
+.wrong {
+    background: red !important;
+}
+
+#nextBtn {
+    background: crimson;
+    display: none;
+}
+
+h2 {
+    color: crimson;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Quiz - Revolução Russa</h2>
+    <p id="score">Pontuação: 0</p>
+    <h3 id="question"></h3>
+    <div id="answers"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Próxima Pergunta</button>
+</div>
+
+<script>
+
+const quiz = [
+{q:"Em que ano ocorreu a Revolução Russa?", a:["1905","1917","1922","1939"], c:1},
+{q:"Quem liderou os bolcheviques?", a:["Stálin","Lênin","Kerensky","Trotsky"], c:1},
+{q:"Qual czar governava antes da revolução?", a:["Alexandre III","Pedro I","Nicolau II","Ivan IV"], c:2},
+{q:"Qual partido tomou o poder em 1917?", a:["Mencheviques","Bolcheviques","Socialistas","Liberais"], c:1},
+{q:"Qual guerra agravou a crise russa?", a:["Guerra Fria","Primeira Guerra Mundial","Segunda Guerra","Guerra da Crimeia"], c:1},
+{q:"O que foi a Revolução de Fevereiro?", a:["Queda do czar","Guerra civil","Golpe militar","Reforma agrária"], c:0},
+{q:"O que foi a Revolução de Outubro?", a:["Fim da guerra","Tomada do poder pelos bolcheviques","Criação da URSS","Morte do czar"], c:1},
+{q:"Quem foi rival político de Stálin?", a:["Lênin","Trotsky","Kerensky","Marx"], c:1},
+{q:"Qual sistema foi implantado?", a:["Capitalismo","Feudalismo","Socialismo","Monarquia"], c:2},
+{q:"O que significa URSS?", a:["União Russa Socialista Soviética","União das Repúblicas Socialistas Soviéticas","União Socialista da Rússia","União Revolucionária Socialista"], c:1},
+
+// 30 perguntas adicionais
+
+{q:"Quem escreveu 'O Capital'?", a:["Lênin","Stálin","Marx","Engels"], c:2},
+{q:"O que eram os sovietes?", a:["Exército","Conselhos de trabalhadores","Partidos políticos","Tribunais"], c:1},
+{q:"A revolução teve inspiração em qual ideologia?", a:["Liberalismo","Nazismo","Marxismo","Fascismo"], c:2},
+{q:"Qual cidade foi palco principal da revolução?", a:["Moscou","Kiev","Petrogrado","Berlim"], c:2},
+{q:"Quem assumiu após a abdicação do czar?", a:["Governo Provisório","Stálin","Trotsky","Lênin"], c:0},
+{q:"Qual tratado tirou a Rússia da Primeira Guerra?", a:["Versalhes","Brest-Litovsk","Tordesilhas","Paris"], c:1},
+{q:"Quem foi o último czar?", a:["Pedro II","Ivan IV","Nicolau II","Alexandre II"], c:2},
+{q:"O que defendiam os bolcheviques?", a:["Monarquia","Reforma moderada","Poder aos trabalhadores","Capitalismo"], c:2},
+{q:"A guerra civil ocorreu entre:", a:["Bolcheviques e Exército Branco","Rússia e Alemanha","URSS e EUA","França e Rússia"], c:0},
+{q:"Stálin ficou conhecido por:", a:["Democracia","Industrialização forçada","Liberalismo","Pacifismo"], c:1},
+
+{q:"A economia socialista defendia:", a:["Propriedade privada","Controle estatal","Livre mercado","Feudalismo"], c:1},
+{q:"O comunismo busca:", a:["Desigualdade social","Fim das classes sociais","Monarquia","Capitalismo"], c:1},
+{q:"A revolução foi motivada por:", a:["Prosperidade","Crise econômica","Estabilidade política","Riqueza"], c:1},
+{q:"Qual classe liderou os protestos?", a:["Nobreza","Burguesia","Trabalhadores","Clero"], c:2},
+{q:"O Domingo Sangrento ocorreu em:", a:["1905","1917","1922","1930"], c:0},
+{q:"Lênin morreu em:", a:["1924","1918","1930","1945"], c:0},
+{q:"Stálin governou até:", a:["1945","1953","1960","1939"], c:1},
+{q:"A bandeira soviética tinha:", a:["Águia","Martelo e foice","Cruz","Estrela azul"], c:1},
+{q:"A capital soviética era:", a:["Kiev","Moscou","Varsóvia","Berlim"], c:1},
+{q:"O regime implantado era:", a:["Democracia liberal","Ditadura do proletariado","Monarquia","Anarquia"], c:1},
+
+{q:"A URSS foi criada em:", a:["1917","1922","1939","1945"], c:1},
+{q:"A revolução ocorreu no século:", a:["XVIII","XIX","XX","XXI"], c:2},
+{q:"Quem era o líder do Governo Provisório?", a:["Kerensky","Lênin","Stálin","Trotsky"], c:0},
+{q:"O Exército Branco defendia:", a:["Socialismo","Monarquia","Comunismo","Sindicalismo"], c:1},
+{q:"A política econômica de Lênin foi chamada:", a:["NEP","Plano Quinquenal","Glasnost","Perestroika"], c:0},
+{q:"Plano Quinquenal foi criado por:", a:["Lênin","Trotsky","Stálin","Kerensky"], c:2},
+{q:"A revolução inspirou:", a:["Revoluções socialistas","Nazismo","Fascismo","Colonialismo"], c:0},
+{q:"O czar era:", a:["Presidente","Imperador","Primeiro-ministro","General"], c:1},
+{q:"A sociedade russa era marcada por:", a:["Igualdade","Industrialização forte","Desigualdade","Democracia"], c:2},
+{q:"O objetivo principal era:", a:["Manter o czar","Criar sociedade socialista","Expandir império","Apoiar Alemanha"], c:1}
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    document.getElementById("question").innerText = quiz[current].q;
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+    quiz[current].a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = answer;
+        btn.onclick = () => checkAnswer(btn, index);
+        answersDiv.appendChild(btn);
+    });
+    document.getElementById("nextBtn").style.display = "none";
+}
+
+function checkAnswer(button, index) {
+    const correctIndex = quiz[current].c;
+    const buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if(i === correctIndex) btn.classList.add("correct");
+    });
+
+    if(index === correctIndex){
+        score++;
+        document.getElementById("score").innerText = "Pontuação: " + score;
+    } else {
+        button.classList.add("wrong");
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    current++;
+    if(current < quiz.length){
+        loadQuestion();
+    } else {
+        document.querySelector(".container").innerHTML = 
+        `<h2>Quiz Finalizado!</h2>
+         <h3>Sua pontuação foi: ${score} / ${quiz.length}</h3>`;
+    }
+}
+
+loadQuestion();
+
+</script>
+</body>
+</html>
